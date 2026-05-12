@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wickside — East London's Most Creative New Neighbourhood</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── RESET ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: #0d0d0d;
+      color: #fff;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ─── VARIABLES ─── */
+    :root {
+      --accent: #9786fa;
+      --bg: #0d0d0d;
+      --bg-2: #111111;
+      --text: #ffffff;
+      --muted: rgba(255,255,255,0.6);
+      --dim: rgba(255,255,255,0.25);
+      --border: rgba(255,255,255,0.08);
+    }
+
+    /* ─── KEYFRAMES ─── */
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.35; }
+    }
+    @keyframes glow-pill {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(151,134,250,0); }
+      50%       { box-shadow: 0 0 18px 4px rgba(151,134,250,0.25); }
+    }
+    @keyframes scroll-line {
+      0%   { transform: scaleY(0); transform-origin: top; }
+      50%  { transform: scaleY(1); transform-origin: top; }
+      51%  { transform: scaleY(1); transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* ─── FADE-IN UTILITY ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.22s; }
+    .reveal-delay-3 { transition-delay: 0.34s; }
+
+    /* ─── 1. COOKIE BANNER ─── */
+    #cookie-banner {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 9000;
+      background: #161616;
+      border-top: 1px solid var(--border);
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      transition: transform 0.45s cubic-bezier(0.4,0,0.2,1);
+    }
+    #cookie-banner.hidden { transform: translateY(110%); pointer-events: none; }
+    #cookie-banner p {
+      font-size: 13.5px;
+      color: var(--muted);
+      flex: 1;
+      min-width: 220px;
+      line-height: 1.55;
+    }
+    #cookie-banner p a { color: var(--accent); text-decoration: underline; }
+    .cookie-btns { display: flex; gap: 10px; flex-shrink: 0; }
+    .cookie-btns button {
+      padding: 10px 22px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.25s;
+      border: none;
+    }
+    .btn-decline {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.18) !important;
+    }
+    .btn-decline:hover { border-color: rgba(255,255,255,0.45) !important; color: #fff; }
+    .btn-accept {
+      background: #fff;
+      color: #0d0d0d;
+    }
+    .btn-accept:hover { background: var(--accent); color: #fff; }
+
+    /* ─── 2. NAVBAR ─── */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 800;
+      height: 68px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease;
+      border-bottom: 1px solid transparent;
+    }
+    #navbar.scrolled {
+      background: rgba(13,13,13,0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-color: var(--border);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .nav-right { display: flex; align-items: center; gap: 22px; }
+    .nav-ig {
+      display: flex; align-items: center;
+      opacity: 0.65;
+      transition: opacity 0.2s;
+    }
+    .nav-ig:hover { opacity: 1; }
+    .nav-ig svg { width: 21px; height: 21px; stroke: #fff; stroke-width: 1.4; fill: none; }
+    .nav-hello {
+      padding: 9px 22px;
+      border-radius: 100px;
+      border: 1px solid rgba(255,255,255,0.28);
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    .nav-hello:hover { background: #fff; color: #0d0d0d; border-color: #fff; }
+
+    /* ─── 3. HERO ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 40px 100px;
+      position: relative;
+      overflow: hidden;
+    }
+    #hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 45%, rgba(151,134,250,0.09) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    /* subtle noise texture */
+    #hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 44px;
+      position: relative;
+    }
+    .hero-h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(68px, 10.5vw, 128px);
+      line-height: 0.95;
+      letter-spacing: -0.035em;
+      font-weight: 700;
+      margin-bottom: 36px;
+      position: relative;
+    }
+    .hero-h1 span { display: block; }
+    .hero-h1 .italic-accent {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .hero-sub {
+      font-size: clamp(15px, 1.8vw, 19px);
+      color: var(--muted);
+      max-width: 460px;
+      line-height: 1.65;
+      margin: 0 auto 40px;
+      position: relative;
+    }
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 15px 32px;
+      border-radius: 100px;
+      background: #fff;
+      color: #0d0d0d;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      transition: all 0.3s;
+      position: relative;
+    }
+    .hero-cta:hover { background: var(--accent); color: #fff; transform: translateY(-2px); }
+    .hero-scroll {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-scroll span {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .hero-scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, var(--dim), transparent);
+      animation: scroll-line 2.4s ease-in-out infinite;
+    }
+
+    /* ─── 4. INTRO ─── */
+    #intro {
+      padding: 110px 40px 60px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .intro-text {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(22px, 3.2vw, 38px);
+      line-height: 1.55;
+      font-weight: 400;
+      color: #fff;
+      margin-bottom: 44px;
+    }
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 22px;
+      border-radius: 100px;
+      border: 1px solid rgba(151,134,250,0.45);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      animation: glow-pill 3s ease-in-out infinite;
+    }
+    .tag-pill::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    /* ─── MARQUEE STRIP ─── */
+    .marquee-strip {
+      padding: 18px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      width: max-content;
+      animation: marquee 24s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    .marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 22px;
+      padding: 0 32px;
+      font-size: 10.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .marquee-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ─── 5. GALLERY SLIDER ─── */
+    #gallery {
+      position: relative;
+      overflow: hidden;
+      background: #080808;
+      touch-action: pan-y;
+    }
+    .gallery-track {
+      display: flex;
+      transition: transform 0.65s cubic-bezier(0.4,0,0.2,1);
+      will-change: transform;
+    }
+    .gallery-slide {
+      flex: 0 0 100%;
+      height: clamp(320px, 68vh, 780px);
+      overflow: hidden;
+      position: relative;
+    }
+    .gallery-slide img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.9s ease;
+    }
+    .gallery-slide:hover img { transform: scale(1.025); }
+    .gallery-ui {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 28px 40px;
+      background: linear-gradient(to top, rgba(0,0,0,0.55), transparent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .gallery-counter {
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      letter-spacing: 0.1em;
+      font-variant-numeric: tabular-nums;
+    }
+    .gallery-arrows { display: flex; gap: 10px; }
+    .gallery-btn {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(0,0,0,0.42);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s;
+    }
+    .gallery-btn:hover { background: var(--accent); border-color: var(--accent); }
+    .gallery-btn svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 2; fill: none; }
+    /* Dots */
+    .gallery-dots {
+      position: absolute;
+      bottom: 82px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 6px;
+    }
+    .gdot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      transition: background 0.3s, transform 0.3s;
+    }
+    .gdot.active { background: #fff; transform: scale(1.4); }
+
+    /* ─── 6. START YOUR JOURNEY ─── */
+    #journey {
+      padding: 120px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 90px;
+      align-items: center;
+    }
+    .journey-heading {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(36px, 4.8vw, 62px);
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .journey-heading em { font-style: italic; color: var(--accent); }
+    .journey-body {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.85;
+      margin-bottom: 36px;
+    }
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 100px;
+      border: 1px solid rgba(255,255,255,0.32);
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    .btn-outline:hover { background: #fff; color: #0d0d0d; border-color: #fff; }
+
+    /* ─── 7. DAY AT WICKSIDE ─── */
+    #timeline {
+      background: #090909;
+      padding: 120px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .timeline-head {
+      max-width: 1200px;
+      margin: 0 auto 80px;
+      padding: 0 40px;
+    }
+    .section-label {
+      font-size: 10.5px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .timeline-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(42px, 6.5vw, 78px);
+      line-height: 1.05;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .timeline-entries {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+    .tl-entry {
+      display: grid;
+      grid-template-columns: 110px 1fr 180px;
+      gap: 40px 48px;
+      align-items: center;
+      padding: 36px 0;
+      border-top: 1px solid rgba(255,255,255,0.055);
+    }
+    .tl-entry:last-child { border-bottom: 1px solid rgba(255,255,255,0.055); }
+    .tl-time {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 30px;
+      font-weight: 400;
+      color: var(--dim);
+      letter-spacing: -0.02em;
+      align-self: center;
+    }
+    .tl-text {
+      font-size: clamp(17px, 2.2vw, 26px);
+      line-height: 1.5;
+      color: #fff;
+      font-weight: 300;
+    }
+    .tl-img {
+      width: 160px;
+      height: 216px;
+      object-fit: cover;
+      border-radius: 3px;
+      flex-shrink: 0;
+      filter: brightness(0.92);
+      transition: filter 0.4s;
+    }
+    .tl-entry:hover .tl-img { filter: brightness(1); }
+
+    /* ─── 8. TRAVEL TIMES ─── */
+    #travel {
+      padding: 120px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .travel-eyebrow { font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+    .travel-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(36px, 5vw, 62px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 60px;
+    }
+    .travel-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 0;
+    }
+    .travel-tabs::-webkit-scrollbar { display: none; }
+    .travel-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 32px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: border-color 0.3s;
+      flex-shrink: 0;
+      min-width: 100px;
+    }
+    .travel-tab.active { border-bottom-color: var(--accent); }
+    .travel-tab .t-icon { width: 30px; height: 30px; opacity: 0.42; transition: opacity 0.3s; display: flex; align-items: center; justify-content: center; }
+    .travel-tab.active .t-icon { opacity: 1; }
+    .travel-tab .t-icon svg { width: 100%; height: 100%; stroke: #fff; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .travel-tab-label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); transition: color 0.3s; }
+    .travel-tab.active .travel-tab-label { color: #fff; }
+
+    .travel-panel { display: none; padding: 52px 0 8px; }
+    .travel-panel.active { display: block; }
+    .travel-dests {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 340px));
+      gap: 0;
+    }
+    .travel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      gap: 24px;
+    }
+    .travel-row:nth-child(odd) { padding-right: 40px; }
+    .travel-row:nth-child(even) { padding-left: 40px; border-left: 1px solid rgba(255,255,255,0.05); }
+    .t-dest { font-size: 16px; color: #fff; }
+    .t-time { font-size: 14px; color: var(--accent); font-weight: 500; white-space: nowrap; }
+
+    /* ─── 9. INSTAGRAM FEED ─── */
+    #instagram {
+      padding: 80px 40px 100px;
+    }
+    .ig-header {
+      max-width: 1200px;
+      margin: 0 auto 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ig-label { font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+    .ig-handle { font-size: 13.5px; color: var(--accent); letter-spacing: 0.04em; transition: opacity 0.2s; }
+    .ig-handle:hover { opacity: 0.75; }
+    .ig-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .ig-card {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      background: #111;
+      cursor: pointer;
+    }
+    .ig-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.65s ease;
+    }
+    .ig-card:hover img { transform: scale(1.06); }
+    .ig-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0) 55%);
+      opacity: 0;
+      transition: opacity 0.4s;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px;
+    }
+    .ig-card:hover .ig-overlay { opacity: 1; }
+    .ig-handle-tag { font-size: 10px; color: var(--accent); margin-bottom: 5px; letter-spacing: 0.05em; }
+    .ig-caption { font-size: 12.5px; color: #fff; line-height: 1.4; font-weight: 400; }
+
+    /* ─── 10. REGISTER CTA ─── */
+    #register {
+      padding: 120px 0;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+      background: #080808;
+      border-top: 1px solid var(--border);
+    }
+    #register::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(151,134,250,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .register-marquee-wrap { overflow: hidden; margin-bottom: 72px; }
+    .register-marquee-track {
+      display: flex;
+      white-space: nowrap;
+      width: max-content;
+      animation: marquee 14s linear infinite;
+    }
+    .register-marquee-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 28px;
+      padding: 0 24px;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(18px, 3.5vw, 38px);
+      font-style: italic;
+      color: rgba(255,255,255,0.18);
+    }
+    .register-marquee-item .r-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+    .register-inner { position: relative; padding: 0 40px; }
+    .register-big {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(64px, 13vw, 148px);
+      font-weight: 700;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+      color: #fff;
+      margin-bottom: 36px;
+    }
+    .register-big em { font-style: italic; color: var(--accent); }
+    .register-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 40px;
+      flex-wrap: wrap;
+    }
+    .register-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 36px;
+      border-radius: 100px;
+      background: #fff;
+      color: #0d0d0d;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s;
+      border: none;
+    }
+    .register-cta-btn:hover { background: var(--accent); color: #fff; transform: translateY(-2px); }
+
+    /* ─── 11. FOOTER ─── */
+    #footer {
+      background: #080808;
+      border-top: 1px solid var(--border);
+      padding: 80px 40px 36px;
+    }
+    .footer-main {
+      max-width: 1200px;
+      margin: 0 auto 64px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+    }
+    .footer-contact a.footer-email {
+      display: block;
+      font-size: 17px;
+      color: #fff;
+      margin-bottom: 10px;
+      transition: color 0.2s;
+    }
+    .footer-contact a.footer-email:hover { color: var(--accent); }
+    .footer-address {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 2;
+      margin-bottom: 14px;
+    }
+    .footer-map-link {
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: underline;
+      opacity: 0.85;
+      transition: opacity 0.2s;
+    }
+    .footer-map-link:hover { opacity: 1; }
+    .footer-right {}
+    .footer-sub-label { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    .footer-sub-form { display: flex; margin-bottom: 32px; }
+    .footer-sub-input {
+      flex: 1;
+      padding: 12px 20px;
+      background: #141414;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-right: none;
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      border-radius: 100px 0 0 100px;
+      transition: border-color 0.3s;
+    }
+    .footer-sub-input:focus { border-color: rgba(255,255,255,0.3); }
+    .footer-sub-input::placeholder { color: rgba(255,255,255,0.28); }
+    .footer-sub-btn {
+      padding: 12px 26px;
+      background: #fff;
+      color: #0d0d0d;
+      border: none;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      border-radius: 0 100px 100px 0;
+      transition: background 0.3s, color 0.3s;
+    }
+    .footer-sub-btn:hover { background: var(--accent); color: #fff; }
+    .footer-social-text { font-size: 14px; color: var(--muted); }
+    .footer-social-text a { color: var(--accent); }
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-partner-links { display: flex; gap: 22px; flex-wrap: wrap; }
+    .footer-partner-link { font-size: 13px; color: var(--muted); transition: color 0.2s; }
+    .footer-partner-link:hover { color: #fff; }
+    .footer-copy { font-size: 12.5px; color: var(--dim); }
+    .footer-site-by { font-size: 12.5px; color: var(--dim); }
+    .footer-site-by a { color: var(--muted); transition: color 0.2s; }
+    .footer-site-by a:hover { color: #fff; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      #journey { grid-template-columns: 1fr; gap: 44px; }
+      .tl-entry { grid-template-columns: 80px 1fr; gap: 20px; }
+      .tl-img { display: none; }
+      .footer-main { grid-template-columns: 1fr; gap: 48px; }
+      .ig-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    }
+    @media (max-width: 620px) {
+      #navbar, #cookie-banner { padding: 0 20px; }
+      #cookie-banner { padding: 16px 20px; }
+      #hero { padding: 100px 20px 80px; }
+      #intro { padding: 70px 20px 40px; }
+      .gallery-ui { padding: 20px 20px; }
+      #journey { padding: 80px 20px; }
+      .timeline-head { padding: 0 20px; }
+      .timeline-entries { padding: 0 20px; }
+      #travel { padding: 80px 20px; }
+      .travel-dests { grid-template-columns: 1fr; }
+      .travel-row:nth-child(even) { padding-left: 0; border-left: none; }
+      .travel-row:nth-child(odd) { padding-right: 0; }
+      #instagram { padding: 60px 20px 80px; }
+      #register { padding: 80px 0; }
+      .register-inner { padding: 0 20px; }
+      #footer { padding: 60px 20px 28px; }
+      .footer-bottom { flex-direction: column; gap: 18px; }
+      .cookie-btns { flex-direction: column; width: 100%; }
+      .cookie-btns button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     1. COOKIE BANNER
+═══════════════════════════════════════════════ -->
+<div id="cookie-banner">
+  <p>We use cookies to improve your experience on our website. By continuing to browse, you agree to our use of cookies. Read our <a href="#">Privacy Policy</a>.</p>
+  <div class="cookie-btns">
+    <button class="btn-decline" onclick="dismissCookie()">Decline cookies</button>
+    <button class="btn-accept" onclick="dismissCookie()">Accept cookies</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     2. NAVBAR
+═══════════════════════════════════════════════ -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Wickside</a>
+  <div class="nav-right">
+    <a href="https://www.instagram.com/wicksidelife/" target="_blank" rel="noopener noreferrer" class="nav-ig" aria-label="Instagram @wicksidelife">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+        <circle cx="12" cy="12" r="4"/>
+        <circle cx="17.5" cy="6.5" r="1.2" fill="white" stroke="none"/>
+      </svg>
+    </a>
+    <a href="/register/" class="nav-hello">Say hello</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════
+     3. HERO
+═══════════════════════════════════════════════ -->
+<section id="hero">
+  <p class="hero-eyebrow">East London · Hackney Wick</p>
+  <h1 class="hero-h1">
+    <span>For the</span>
+    <span class="italic-accent">creatively</span>
+    <span>curious</span>
+  </h1>
+  <p class="hero-sub">Find your next rental property in East London's most creative new neighbourhood</p>
+  <a href="#explore" class="hero-cta">
+    Explore wickside
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+    </svg>
+  </a>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     4. INTRO + MARQUEE
+═══════════════════════════════════════════════ -->
+<section id="intro" id="explore">
+  <p class="intro-text reveal">
+    Wickside brings together canal-side rental homes, green space, artist studios and independent businesses to create a truly mixed community – rooted in the area's industrial past and designed for its creative future.
+  </p>
+  <div class="reveal reveal-delay-1">
+    <span class="tag-pill">Coming Early 2026</span>
+  </div>
+</section>
+
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+    <span class="marquee-item">Multi-Award Winning Architecture<span class="marquee-dot"></span></span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     5. PHOTO GALLERY SLIDER
+═══════════════════════════════════════════════ -->
+<section id="gallery">
+  <div class="gallery-track" id="galleryTrack">
+    <div class="gallery-slide"><img src="https://wicksidelife.com/wp-content/uploads/2025/07/WICKSIDE_VIEW_8-2-scaled.jpg" alt="Wickside view — canal side architecture" loading="eager" /></div>
+    <div class="gallery-slide"><img src="https://wicksidelife.com/wp-content/uploads/2025/07/18074-BUJ-HackneyWickside_View01_04-WINDOW-2-scaled.jpg" alt="Wickside — interior window view" loading="lazy" /></div>
+    <div class="gallery-slide"><img src="https://wicksidelife.com/wp-content/uploads/2025/07/18074-BUJ-HackneyWickside_View02_06-1-scaled.jpg" alt="Wickside — architectural render" loading="lazy" /></div>
+    <div class="gallery-slide"><img src="https://wicksidelife.com/wp-content/uploads/2025/07/FM_View08_160331-6-scaled.jpg" alt="Wickside — waterfront view" loading="lazy" /></div>
+    <div class="gallery-slide"><img src="https://wicksidelife.com/wp-content/uploads/2025/07/FM_View06_160331-3-scaled.jpg" alt="Wickside — canal view" loading="lazy" /></div>
+    <div class="gallery-slide"><img src="https://wicksidelife.com/wp-content/uploads/2025/07/FM_View05_160401-1-scaled.jpg" alt="Wickside — exterior view" loading="lazy" /></div>
+    <div class="gallery-slide"><img src="https://wicksidelife.com/wp-content/uploads/2025/07/WICKSIDE_VIEW_3_update-2-scaled.jpg" alt="Wickside — updated view 3" loading="lazy" /></div>
+    <div class="gallery-slide"><img src="https://wicksidelife.com/wp-content/uploads/2025/07/18074-BUJ-HackneyWickside_View04_03-1-scaled.jpg" alt="Wickside — view 4" loading="lazy" /></div>
+  </div>
+
+  <div class="gallery-dots" id="galleryDots"></div>
+
+  <div class="gallery-ui">
+    <span class="gallery-counter" id="galCounter">1 / 8</span>
+    <div class="gallery-arrows">
+      <button class="gallery-btn" id="galPrev" aria-label="Previous slide">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="gallery-btn" id="galNext" aria-label="Next slide">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     6. START YOUR JOURNEY
+═══════════════════════════════════════════════ -->
+<div style="background:#0d0d0d; border-top:1px solid var(--border);">
+  <div id="journey" class="reveal">
+    <h2 class="journey-heading">Start your journey<br>at <em>Wickside</em></h2>
+    <div>
+      <p class="journey-body">
+        Thoughtfully designed rental homes that balance privacy and community. Every apartment at Wickside is crafted for modern living — high-spec kitchens, generous natural light, and private outdoor space where possible. Set along the canal with direct access to green space and a growing community of independent makers, Wickside is more than an address. It's a new way to live in London.
+      </p>
+      <a href="/register/" class="btn-outline">Let's talk
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     7. A DAY AT WICKSIDE
+═══════════════════════════════════════════════ -->
+<section id="timeline">
+  <div class="timeline-head">
+    <p class="section-label">A Day At Wickside</p>
+    <h2 class="timeline-title reveal">From sunrise<br>to midnight</h2>
+  </div>
+  <div class="timeline-entries">
+
+    <div class="tl-entry reveal">
+      <span class="tl-time">6:00</span>
+      <p class="tl-text">Watch the sunrise ripple across the canal from your balcony.</p>
+      <img class="tl-img" src="https://wicksidelife.com/wp-content/uploads/2025/07/ADAW_1-768x1024.jpg" alt="6am — sunrise on the canal" loading="lazy" />
+    </div>
+
+    <div class="tl-entry reveal">
+      <span class="tl-time">7:00</span>
+      <p class="tl-text">Morning run through Victoria Park while the city slowly stirs.</p>
+      <img class="tl-img" src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317816.png" alt="7am — morning run" loading="lazy" />
+    </div>
+
+    <div class="tl-entry reveal">
+      <span class="tl-time">8:00</span>
+      <p class="tl-text">Coffee brewed, emails checked, bike ready for the short ride.</p>
+      <img class="tl-img" src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317817.png" alt="8am — morning coffee" loading="lazy" />
+    </div>
+
+    <div class="tl-entry reveal">
+      <span class="tl-time">12:00</span>
+      <p class="tl-text">Grab lunch and sunlight at a local independent café terrace.</p>
+      <img class="tl-img" src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317818.png" alt="12pm — lunch" loading="lazy" />
+    </div>
+
+    <div class="tl-entry reveal">
+      <span class="tl-time">15:00</span>
+      <p class="tl-text">Break from work: browse the market, peek inside a gallery.</p>
+      <img class="tl-img" src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317819.png" alt="3pm — market browse" loading="lazy" />
+    </div>
+
+    <div class="tl-entry reveal">
+      <span class="tl-time">17:00</span>
+      <p class="tl-text">Home again. Pause. Feed your plants. Kick off your shoes.</p>
+      <img class="tl-img" src="https://wicksidelife.com/wp-content/uploads/2025/07/ADAW_6-768x1024.jpg" alt="5pm — home time" loading="lazy" />
+    </div>
+
+    <div class="tl-entry reveal">
+      <span class="tl-time">18:00</span>
+      <p class="tl-text">Yoga on the rooftop garden as golden hour rolls in.</p>
+      <img class="tl-img" src="https://wicksidelife.com/wp-content/uploads/2025/07/ADAW_7-768x1024.jpg" alt="6pm — rooftop yoga" loading="lazy" />
+    </div>
+
+    <div class="tl-entry reveal">
+      <span class="tl-time">19:00</span>
+      <p class="tl-text">Dinner with neighbours at the microbrewery two minutes away.</p>
+      <img class="tl-img" src="https://wicksidelife.com/wp-content/uploads/2025/07/ADAW_8-768x1024.jpg" alt="7pm — dinner" loading="lazy" />
+    </div>
+
+    <div class="tl-entry reveal">
+      <span class="tl-time">20:00</span>
+      <p class="tl-text">Live music by the water, laughter spilling into the night.</p>
+      <img class="tl-img" src="https://wicksidelife.com/wp-content/uploads/2025/07/ADAW_9-768x1024.jpg" alt="8pm — live music" loading="lazy" />
+    </div>
+
+    <div class="tl-entry reveal">
+      <span class="tl-time">22:00</span>
+      <p class="tl-text">Wind down to canal stillness, city lights glinting beyond.</p>
+      <img class="tl-img" src="https://wicksidelife.com/wp-content/uploads/2025/07/ADAW_10-768x1024.jpg" alt="10pm — wind down" loading="lazy" />
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     8. TRAVEL TIMES
+═══════════════════════════════════════════════ -->
+<div style="background:#0d0d0d; border-top:1px solid var(--border);">
+  <div id="travel" class="reveal">
+    <div>
+      <p class="travel-eyebrow">Getting Around</p>
+      <h2 class="travel-title">A gateway to anywhere</h2>
+    </div>
+
+    <!-- TABS -->
+    <div class="travel-tabs" id="travelTabs">
+
+      <div class="travel-tab active" data-tab="foot">
+        <div class="t-icon">
+          <!-- Foot SVG -->
+          <svg viewBox="0 0 32 32"><path d="M14 4c0-1.1.9-2 2-2s2 .9 2 2-.9 2-2 2-2-.9-2-2zm-2 6l-4 10h3l1-3h4l1 3h3L16 10h-4zm1 5 1-3 1 3h-2zm9 7-2-1-1 2 2 1v6h2v-6l1-2-2 0zm-12 1-2 1v6h2v-6l2-1-2-1v1z"/></svg>
+        </div>
+        <span class="travel-tab-label">Foot</span>
+      </div>
+
+      <div class="travel-tab" data-tab="bike">
+        <div class="t-icon">
+          <!-- Bike SVG -->
+          <svg viewBox="0 0 32 32"><circle cx="8" cy="22" r="4"/><circle cx="24" cy="22" r="4"/><path d="M8 22l5-10h6l3 4h-5M16 12l4 10"/><circle cx="20" cy="8" r="2"/></svg>
+        </div>
+        <span class="travel-tab-label">Bike</span>
+      </div>
+
+      <div class="travel-tab" data-tab="car">
+        <div class="t-icon">
+          <!-- Car SVG -->
+          <svg viewBox="0 0 32 32"><path d="M6 18v4h3v2h2v-2h10v2h2v-2h3v-4l-3-8H9L6 18z"/><circle cx="10" cy="20" r="2"/><circle cx="22" cy="20" r="2"/><path d="M9 18l2-6h10l2 6H9z"/></svg>
+        </div>
+        <span class="travel-tab-label">Car</span>
+      </div>
+
+      <div class="travel-tab" data-tab="bus">
+        <div class="t-icon">
+          <!-- Bus SVG -->
+          <svg viewBox="0 0 32 32"><rect x="6" y="6" width="20" height="18" rx="2"/><path d="M6 12h20M10 24v2M22 24v2"/><circle cx="10" cy="20" r="1.5"/><circle cx="22" cy="20" r="1.5"/><path d="M6 8h20"/></svg>
+        </div>
+        <span class="travel-tab-label">Bus</span>
+      </div>
+
+      <div class="travel-tab" data-tab="train">
+        <div class="t-icon">
+          <!-- Train SVG -->
+          <svg viewBox="0 0 32 32"><rect x="8" y="4" width="16" height="20" rx="3"/><path d="M8 14h16M12 24l-2 4M20 24l2 4M14 24h4"/><circle cx="11" cy="19" r="1.5"/><circle cx="21" cy="19" r="1.5"/></svg>
+        </div>
+        <span class="travel-tab-label">Train</span>
+      </div>
+
+      <div class="travel-tab" data-tab="plane">
+        <div class="t-icon">
+          <!-- Plane SVG -->
+          <svg viewBox="0 0 32 32"><path d="M26 14l-4-2-8-8-4 2 6 8-8 4-3-2-2 2 4 4 4 4 2-2-2-3 4-8 8 6 2-4-2-1z"/></svg>
+        </div>
+        <span class="travel-tab-label">Plane</span>
+      </div>
+    </div>
+
+    <!-- PANELS -->
+    <div class="travel-panel active" id="panel-foot">
+      <div class="travel-dests">
+        <div class="travel-row"><span class="t-dest">Hackney W. Station</span><span class="t-time">2 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Victoria Park</span><span class="t-time">7 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Westfield</span><span class="t-time">20 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Stratford TFL</span><span class="t-time">22 mins</span></div>
+      </div>
+    </div>
+    <div class="travel-panel" id="panel-bike">
+      <div class="travel-dests">
+        <div class="travel-row"><span class="t-dest">Broadway Market</span><span class="t-time">8 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Shoreditch / City</span><span class="t-time">20 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Canary Wharf</span><span class="t-time">20 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Soho / West End</span><span class="t-time">30 mins</span></div>
+      </div>
+    </div>
+    <div class="travel-panel" id="panel-car">
+      <div class="travel-dests">
+        <div class="travel-row"><span class="t-dest">City Airport</span><span class="t-time">20 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Blackwall Tunnel</span><span class="t-time">20 mins</span></div>
+        <div class="travel-row"><span class="t-dest">M25 North</span><span class="t-time">30 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Oxford Circus</span><span class="t-time">30 mins</span></div>
+      </div>
+    </div>
+    <div class="travel-panel" id="panel-bus">
+      <div class="travel-dests">
+        <div class="travel-row"><span class="t-dest">Shoreditch</span><span class="t-time">20 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Euston</span><span class="t-time">40 mins</span></div>
+        <div class="travel-row"><span class="t-dest">London Bridge</span><span class="t-time">40 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Marble Arch</span><span class="t-time">40 mins</span></div>
+      </div>
+    </div>
+    <div class="travel-panel" id="panel-train">
+      <div class="travel-dests">
+        <div class="travel-row"><span class="t-dest">City Airport</span><span class="t-time">25 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Liverpool St. / City</span><span class="t-time">25 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Soho</span><span class="t-time">10 mins</span></div>
+        <div class="travel-row"><span class="t-dest">Victoria Station</span><span class="t-time">30 mins</span></div>
+      </div>
+    </div>
+    <div class="travel-panel" id="panel-plane">
+      <div class="travel-dests">
+        <div class="travel-row"><span class="t-dest">Heathrow</span><span class="t-time">1 hr</span></div>
+        <div class="travel-row"><span class="t-dest">Gatwick</span><span class="t-time">1.5 hrs</span></div>
+        <div class="travel-row"><span class="t-dest">Stansted</span><span class="t-time">1.5 hrs</span></div>
+        <div class="travel-row"><span class="t-dest">New York</span><span class="t-time">8.5 hrs</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     9. INSTAGRAM FEED
+═══════════════════════════════════════════════ -->
+<section id="instagram" style="background:#0a0a0a; border-top:1px solid var(--border);">
+  <div class="ig-header">
+    <span class="ig-label">Be Inspired</span>
+    <a href="https://www.instagram.com/wicksidelife/" target="_blank" rel="noopener" class="ig-handle">@wicksidelife</a>
+  </div>
+  <div class="ig-grid">
+
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317773.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Discover The Art Of Living</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317774.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Shared Moments Await</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317775.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Not Afraid To Be Bold</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317776.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">City Moves, Hackney Mood</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317777.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Miles, Murals, Morning Light</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317778.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Your New Favourite Spot</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317779.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Float Your Own Way</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317780.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Raw. Real. Unfiltered.</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317811.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">City Pace, Nature's Place</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317812.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Street Art With Deep Soul</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317813.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Padel On Court. Paddle Canal Side.</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317814.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Spritz With A Side Of Green</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317815.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Life Happens By The Water</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317816.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Your Route To Real London</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317817.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Local Flavour. Daily Ritual.</p></div>
+    </div>
+    <div class="ig-card">
+      <img src="https://wicksidelife.com/wp-content/uploads/2025/08/Frame-1321317818.jpg" alt="Wickside Instagram" loading="lazy" />
+      <div class="ig-overlay"><span class="ig-handle-tag">@wicksidelife</span><p class="ig-caption">Tags And Tails</p></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     10. REGISTER CTA
+═══════════════════════════════════════════════ -->
+<section id="register">
+  <div class="register-marquee-wrap">
+    <div class="register-marquee-track">
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+      <!-- duplicate -->
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+      <span class="register-marquee-item">Register your interest today<span class="r-dot"></span></span>
+    </div>
+  </div>
+
+  <div class="register-inner">
+    <div class="register-big">Life in <em>Colour</em></div>
+    <div class="register-meta">
+      <span class="tag-pill">Coming Early 2026</span>
+    </div>
+    <a href="/register/" class="register-cta-btn">
+      Let's Talk
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     11. FOOTER
+═══════════════════════════════════════════════ -->
+<footer id="footer">
+  <div class="footer-main">
+
+    <!-- Left: contact + address -->
+    <div class="footer-contact">
+      <a href="mailto:wow@wicksidelife.com" class="footer-email">wow@wicksidelife.com</a>
+      <p class="footer-address">
+        Hertford Union Canal<br>
+        Hackney Wick<br>
+        London, E9 5HH
+      </p>
+      <a href="https://maps.google.com/?q=Hertford+Union+Canal+Hackney+Wick+London" target="_blank" rel="noopener" class="footer-map-link">Map ↗</a>
+    </div>
+
+    <!-- Right: subscribe + social -->
+    <div class="footer-right">
+      <p class="footer-sub-label">Stay in the loop</p>
+      <form class="footer-sub-form" onsubmit="return false;">
+        <input type="email" class="footer-sub-input" placeholder="Your email address" aria-label="Email address" />
+        <button type="submit" class="footer-sub-btn">Subscribe</button>
+      </form>
+      <p class="footer-social-text">
+        Let's get social — <a href="https://www.instagram.com/wicksidelife/" target="_blank" rel="noopener">@wicksidelife</a>
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="footer-bottom">
+    <div class="footer-partner-links">
+      <a href="#" class="footer-partner-link">Wickside</a>
+      <a href="#" class="footer-partner-link">Homes For Sale</a>
+      <a href="#" class="footer-partner-link">Commercial Spaces</a>
+      <a href="#" class="footer-partner-link">Terms &amp; Conditions</a>
+      <a href="#" class="footer-partner-link">Privacy</a>
+    </div>
+    <p class="footer-copy">&copy; 2026 Wickside. All rights reserved.</p>
+    <p class="footer-site-by">SITE BY <a href="#" target="_blank">Sable Capital</a></p>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════ -->
+<script>
+  'use strict';
+
+  /* ── Cookie Banner ── */
+  function dismissCookie() {
+    document.getElementById('cookie-banner').classList.add('hidden');
+    try { localStorage.setItem('ws_cookie', '1'); } catch(e) {}
+  }
+  (function() {
+    try { if (localStorage.getItem('ws_cookie')) dismissCookie(); } catch(e) {}
+  })();
+
+  /* ── Navbar scroll ── */
+  (function() {
+    var nav = document.getElementById('navbar');
+    var last = 0;
+    function onScroll() {
+      var y = window.pageYOffset;
+      if (y > 60) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+      last = y;
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+
+  /* ── Gallery Slider ── */
+  (function() {
+    var track   = document.getElementById('galleryTrack');
+    var counter = document.getElementById('galCounter');
+    var dotsWrap= document.getElementById('galleryDots');
+    var prevBtn = document.getElementById('galPrev');
+    var nextBtn = document.getElementById('galNext');
+    var total   = track ? track.children.length : 0;
+    var current = 0;
+
+    if (!track || total === 0) return;
+
+    // Build dots
+    for (var i = 0; i < total; i++) {
+      var d = document.createElement('div');
+      d.className = 'gdot' + (i === 0 ? ' active' : '');
+      (function(idx) {
+        d.addEventListener('click', function() { goTo(idx); });
+      })(i);
+      dotsWrap.appendChild(d);
+    }
+
+    function goTo(idx) {
+      current = (idx + total) % total;
+      track.style.transform = 'translateX(-' + (current * 100) + '%)';
+      counter.textContent = (current + 1) + ' / ' + total;
+      var dots = dotsWrap.querySelectorAll('.gdot');
+      dots.forEach(function(d, i) { d.classList.toggle('active', i === current); });
+    }
+
+    prevBtn.addEventListener('click', function() { goTo(current - 1); });
+    nextBtn.addEventListener('click', function() { goTo(current + 1); });
+
+    // Auto-play
+    var autoplay = setInterval(function() { goTo(current + 1); }, 5000);
+    track.parentElement.addEventListener('mouseenter', function() { clearInterval(autoplay); });
+    track.parentElement.addEventListener('mouseleave', function() {
+      autoplay = setInterval(function() { goTo(current + 1); }, 5000);
+    });
+
+    // Touch / swipe
+    var startX = 0;
+    track.parentElement.addEventListener('touchstart', function(e) {
+      startX = e.touches[0].clientX;
+    }, { passive: true });
+    track.parentElement.addEventListener('touchend', function(e) {
+      var dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) goTo(dx < 0 ? current + 1 : current - 1);
+    }, { passive: true });
+  })();
+
+  /* ── Travel Tabs ── */
+  (function() {
+    var tabs = document.querySelectorAll('.travel-tab');
+    var panels = document.querySelectorAll('.travel-panel');
+    tabs.forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        var key = tab.dataset.tab;
+        tabs.forEach(function(t) { t.classList.remove('active'); });
+        panels.forEach(function(p) { p.classList.remove('active'); });
+        tab.classList.add('active');
+        var panel = document.getElementById('panel-' + key);
+        if (panel) panel.classList.add('active');
+      });
+    });
+  })();
+
+  /* ── Scroll reveal ── */
+  (function() {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(function(el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    els.forEach(function(el) { io.observe(el); });
+  })();
+
+  /* ── Smooth anchor scroll ── */
+  document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      var target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>
